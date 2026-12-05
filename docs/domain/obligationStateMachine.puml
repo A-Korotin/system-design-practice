@@ -1,0 +1,30 @@
+@startuml Obligation state machine
+[*] --> AwaitingFunds
+AwaitingFunds --> Funded: FundsDeposited contract fact
+AwaitingFunds --> Cancelled: Payer cancels or funding timeout
+Funded --> Active: Explicit start or start time reached
+
+Cancelled --> [*]
+
+Active --> ClaimSubmitted: Payee submits claim
+Active --> RefundInProgress: End time reached, no claim from payee
+
+ClaimSubmitted --> SettlementInProgress: Review deadline. Settle policy is SETTLE
+ClaimSubmitted --> RefundInProgress: Review deadline. Settle policy is REFUND
+ClaimSubmitted --> SettlementInProgress: Payer confirms
+ClaimSubmitted --> Disputed: Payer rejects
+
+Disputed --> RefundInProgress: Payee concedes
+Disputed --> SettlementInProgress: Payer withdraws rejection
+
+RefundInProgress --> Refunded: Transaction commited
+RefundInProgress --> InterventionRequired: Transaction failed \ reverted
+InterventionRequired --> RefundInProgress: Operator retries refund
+Refunded --> [*]
+
+SettlementInProgress --> Settled: Transaction commited
+SettlementInProgress --> InterventionRequired: Transaction failed \ reverted
+InterventionRequired --> SettlementInProgress: Operation retries settle
+Settled --> [*]
+
+@enduml

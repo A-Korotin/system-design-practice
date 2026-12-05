@@ -1,0 +1,15 @@
+@startuml Transaction state maching
+[*] --> Requested: Execution requested with new idempotency key
+Requested --> Signed: nonce allocated, tx signed and persisted
+
+Signed --> Signed: Transient error, rebroadcast same tx
+Signed --> Failed: Permanent rejection
+Signed --> Submitted: Accepted by node
+
+Submitted --> Confirmed: Confirmed by chain
+Submitted --> Reverted: executed, contract rejected a call
+
+Reverted --> [*]
+Confirmed --> [*]
+Failed --> [*]
+@enduml

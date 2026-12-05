@@ -1,0 +1,59 @@
+@startuml
+!include <C4/C4_Container>
+LAYOUT_WITH_LEGEND()
+title Container diagram: conditional financial obligation platform
+
+Person(payer, "Payer", "Person")
+Person(payee, "Payee", "Person")
+Person(operator, "Operator", "Person\nHandles InterventionRequired")
+
+System_Ext(blockchain, "Blockchain") {
+    Container_Ext(blockchainNode, "Node, API Provider", "External system")
+    Container(escrowContract, "Escrow contract", "", "owned and versioned by us")
+}
+
+Rel(payer, blockchainNode, "Pays from own wallet")
+BiRel(escrowContract, blockchainNode, "")
+
+System_Boundary(platfrom, "Conditional Obligation Platform") {
+    Container(ui, "UI", "React, Typescript")
+
+    Container(authServer, "Authorization Server", "Keycloak")
+    ContainerDb(authServerDb, "Authorization Server Database", "PostgreSQL")
+    Rel(authServer, authServerDb, "")
+
+    Container(backend, "Backend", "Java, Spring Boot", "Obligation logic")
+    ContainerDb(backendDb, "Backend Database", "PostgreSQL", "obligations, state changes")
+    Rel(backend, backendDb, "")
+
+    Container(indexer, "Indexer node", "Node, Typescript", "Scans and publishes contract facts (events on the blockchain)")
+
+    Container(broker, "Message broker", "Apache Kafka", "chain.commands, chain.events, chain.facts")
+
+    Container(relay, "Blockchain Relay", "Node, Typescript", "Executes provided intents, owns on-chain transaction aggregate")
+    ContainerDb(relayDb, "Relay Database", "PostgreSQL", "Transactions, idempotency keys")
+    Rel(relay, relayDb, "")
+
+    Rel(ui, authServer, "OIDC login")
+    Rel(ui, backend, "API calls\n[JSON/HTTP, JWT]")
+
+    Rel(backend, broker, "ExecuteIntent")
+    Rel(broker, backend, "transaction events")
+
+    Rel(broker, relay, "ExecuteIntent")
+    Rel(relay, broker, "transaction events")
+
+    Rel(indexer, broker, "Publishes contract events to chain.facts")
+    Rel(indexer, blockchainNode, "Observes contract events")
+
+    Rel(relay, blockchainNode, "Broadcasts TXs")
+
+}
+
+Rel(payer, ui, "")
+Rel(payee, ui, "")
+Rel(operator, ui, "")
+
+
+
+@enduml
