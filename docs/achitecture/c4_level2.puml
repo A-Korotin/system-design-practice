@@ -1,4 +1,4 @@
-@startuml
+@startuml conditional financial obligation platform
 !include <C4/C4_Container>
 LAYOUT_WITH_LEGEND()
 title Container diagram: conditional financial obligation platform
